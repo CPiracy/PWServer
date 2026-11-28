@@ -26,7 +26,7 @@ class ConfigBuilder:
         "octr",
         "rmap",
         "sev",
-        "so",
+        r"so(\.d+)?",
         "sql",
         "txt",
         "wmap",
@@ -45,7 +45,7 @@ class ConfigBuilder:
         "uniquenamed",
     )
     _PW_FILES = (
-        r"home/license\.conf",
+        r"license\.conf",
         r"licenseservice\.sql",
         r"pw\d+\.sql",
     )
