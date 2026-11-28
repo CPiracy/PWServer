@@ -3,10 +3,11 @@ from posixpath import normpath
 from tempfile import TemporaryDirectory
 
 from py7zr import SevenZipFile
+from py7zr.callbacks import ExtractCallback
 from py7zr.helpers import get_sanitized_output_path
 from py7zr.io import BytesIOFactory, HashIOFactory
 
-from .abstract_source import AbstractSource
+from .abstract_source import AbstractSource, logger
 from .package_file import PackageFile
 from .source_file import SourceFile
 
@@ -71,7 +72,11 @@ class SevenZipSource(AbstractSource):
         with TemporaryDirectory(dir=path) as directory:
             temp = Path(directory)
             with SevenZipFile(self.path, "r") as archive:
-                archive.extract(temp, targets=targets)
+                archive.extract(
+                    temp,
+                    targets=targets,
+                    callback=SevenZipCallback(files, targets),
+                )
             for file, member in zip(files, targets, strict=True):
                 target = path / file.destination
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -109,3 +114,40 @@ class SevenZipSource(AbstractSource):
             )
             links[path] = PurePosixPath(normpath(target.relative_to(target.anchor)))
         return links
+
+
+class SevenZipCallback(ExtractCallback):
+    """Log progress for the selected members of a 7z archive."""
+
+    def __init__(self, files: list[PackageFile], targets: list[str]) -> None:
+        self._files = dict(zip(targets, files, strict=True))
+        self._total = len(files)
+        self._width = len(str(self._total))
+        self._completed = 0
+
+    def report_start_preparation(self) -> None:
+        pass
+
+    def report_start(self, processing_file_path: str, processing_bytes: str) -> None:
+        pass
+
+    def report_update(self, decompressed_bytes: str) -> None:
+        pass
+
+    def report_end(self, processing_file_path: str, wrote_bytes: str) -> None:
+        file = self._files.pop(processing_file_path, None)
+        if file is not None:
+            self._completed += 1
+            logger.info(
+                "[%*d/%d] %s",
+                self._width,
+                self._completed,
+                self._total,
+                file.destination,
+            )
+
+    def report_warning(self, message: str) -> None:
+        pass
+
+    def report_postprocess(self) -> None:
+        pass

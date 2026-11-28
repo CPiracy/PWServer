@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from abc import ABC, abstractmethod
 from pathlib import Path, PurePath
 from typing import TYPE_CHECKING
@@ -7,6 +8,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .package_file import PackageFile
     from .source_file import SourceFile
+
+logger = logging.getLogger("source.extract")
 
 
 class AbstractSource(ABC):
@@ -46,5 +49,8 @@ class AbstractSource(ABC):
 
     def extract_list(self, files: list[PackageFile], path: Path) -> None:
         """Extract the selected files under path."""
-        for file in files:
+        total = len(files)
+        width = len(str(total))
+        for index, file in enumerate(files, start=1):
             file.extract(path)
+            logger.info("[%*d/%d] %s", width, index, total, file.destination)

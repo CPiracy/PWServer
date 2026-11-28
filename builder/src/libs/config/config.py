@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import json
+import logging
 from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path, PurePath, PurePosixPath
 
-from ..source.abstract_source import AbstractSource
+from ..source.abstract_source import AbstractSource, logger
 from ..source.package_file import PackageFile
 from ..source.source_factory import SourceFactory
 from ..source.source_file import SourceFile
@@ -44,8 +45,16 @@ class Config:
 
     def extract(self, path: Path) -> None:
         """Extract the selected files to their destinations, grouped by source."""
+        if not logger.hasHandlers():
+            logger.setLevel(logging.INFO)
+            logger.addHandler(logging.StreamHandler())
+            logger.propagate = False
+
+        total = len(self.files)
+        logger.info("Extracting %d files to %s", total, path)
         sources: defaultdict[AbstractSource, list[PackageFile]] = defaultdict(list)
         for file in self.files:
             sources[file.source].append(file)
         for source, files in sources.items():
             source.extract_list(files, path)
+        logger.info("Extracted %d files to %s", total, path)

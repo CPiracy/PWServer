@@ -6,6 +6,7 @@ from typing import Annotated
 import typer
 from rich.pager import SystemPager
 
+from src.libs.config.config import Config
 from src.libs.config.config_builder import ConfigBuilder
 from src.libs.source.package_file import PackageFile
 from src.libs.source.source_file import SourceFile
@@ -100,6 +101,17 @@ def config(
                 line = typer.style(file.path, fg=typer.colors.RED)
             lines.append(f"  {line}")
     _pagination(lines)
+
+
+@app.command(options_metavar="")
+def server(
+    output: Annotated[Path, typer.Argument(help="Destination directory.")],
+    path: Annotated[
+        Path, typer.Option("--config", help="Package build configuration file.")
+    ] = Path("config.json"),
+) -> None:
+    """Extract the configured server files."""
+    Config.load(path).extract(output)
 
 
 @app.callback()
