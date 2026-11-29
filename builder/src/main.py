@@ -10,6 +10,7 @@ from src.libs.config.config import Config
 from src.libs.config.config_builder import ConfigBuilder
 from src.libs.config.data_filter import DataFilter
 from src.libs.config.locale_filter import LocaleFilter
+from src.libs.config.package_builder import PackageBuilder
 from src.libs.config.server_filter import ServerFilter
 from src.libs.source.package_file import PackageFile
 from src.libs.source.source_file import SourceFile
@@ -114,7 +115,7 @@ def server(
     ] = Path("config.json"),
 ) -> None:
     """Extract files for the server package."""
-    Config.load(path).filter(ServerFilter()).extract(output)
+    PackageBuilder(Config.load(path), filter=ServerFilter()).install(output)
 
 
 @app.command(options_metavar="")
@@ -125,7 +126,7 @@ def data(
     ] = Path("config.json"),
 ) -> None:
     """Extract files for the shared data package."""
-    Config.load(path).filter(DataFilter()).extract(output)
+    PackageBuilder(Config.load(path), filter=DataFilter()).install(output)
 
 
 @app.command(options_metavar="")
@@ -136,7 +137,7 @@ def locale(
     ] = Path("config.json"),
 ) -> None:
     """Extract files for the locale package."""
-    Config.load(path).filter(LocaleFilter()).extract(output)
+    PackageBuilder(Config.load(path), filter=LocaleFilter()).install(output)
 
 
 @app.callback()
