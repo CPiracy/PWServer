@@ -3,6 +3,7 @@ from pathlib import Path
 
 from ..source.package_file import PackageFile
 from .config import Config
+from .ini_editor import IniEditor
 
 
 class PackageBuilder:
@@ -20,13 +21,14 @@ class PackageBuilder:
         self._filter = filter
 
     def install(self, output: Path) -> None:
-        """Install the selected files and set their package permissions."""
+        """Install the selected files, modify configs, and set permissions."""
         config = self._config.filter(self._filter)
         config.extract(output)
 
+        ini_editor = IniEditor(output)
         for file in config.files:
-            path = output / file.destination
-            self._set_mode(path)
+            ini_editor.apply(file)
+            self._set_mode(output / file.destination)
 
     def _set_mode(self, path: Path) -> None:
         """Apply package permissions to an installed file."""

@@ -123,6 +123,7 @@ name = "builder"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "configupdater" },
     { name = "py7zr" },
     { name = "questionary" },
     { name = "rich" },
@@ -136,6 +137,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "configupdater", specifier = ">=4.1.1" },
     { name = "py7zr", specifier = ">=1.1.4" },
     { name = "questionary", specifier = ">=2.1.1" },
     { name = "rich", specifier = ">=15.0.0" },
@@ -225,6 +227,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/d8/53/6f443c9a4a8358a93a6792e2acffb9d9d5cb0a5cfd8802644b7b1c9a02e4/colorama-0.4.6.tar.gz", hash = "sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44", size = 27697, upload-time = "2022-10-25T02:36:22.414Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6", size = 25335, upload-time = "2022-10-25T02:36:20.889Z" },
+]
+
+[[package]]
+name = "configupdater"
+version = "4.1.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/2e/3f/3fe38cf9a61b306b497058cd1334e232d8f60fd5ae144350ffcbdff82b00/configupdater-4.1.1.tar.gz", hash = "sha256:5e56383fd05367f4204a9d46bf20b1bbb88b45257cb933938ff6f87bc17057e7", size = 145738, upload-time = "2026-11-02T13:36:02.338Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/db/43/27408ae0bd1728e08beda6f69861e0005948f6d4164439f3a8e98c31b1b0/configupdater-4.1.1-py3-none-any.whl", hash = "sha256:5c1b867ba3cf455b8bec20ff53b36f53f37e3a801cfe7b3373336b968c883059", size = 36888, upload-time = "2026-11-02T13:36:00.948Z" },
 ]
 
 [[package]]
