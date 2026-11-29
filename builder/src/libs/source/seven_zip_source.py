@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from pathlib import Path, PurePath, PurePosixPath
 from posixpath import normpath
 from tempfile import TemporaryDirectory
@@ -7,7 +8,7 @@ from py7zr.callbacks import ExtractCallback
 from py7zr.helpers import get_sanitized_output_path
 from py7zr.io import BytesIOFactory, HashIOFactory
 
-from .abstract_source import AbstractSource, logger
+from .abstract_source import AbstractSource
 from .package_file import PackageFile
 from .source_file import SourceFile
 
@@ -64,20 +65,22 @@ class SevenZipSource(AbstractSource):
             archive.extract(targets=[name], factory=factory)
         path.write_bytes(factory.get(name).read())
 
-    def extract_list(self, files: list[PackageFile], path: Path) -> None:
+    def extract_list(
+        self,
+        files: list[PackageFile],
+        path: Path,
+        callback: Callable[[PackageFile], None],
+    ) -> None:
         """Extract the selected archive members to their package destinations."""
-        path.mkdir(parents=True, exist_ok=True)
-        targets = [file.resolve().path.as_posix() for file in files]
+        progress = SevenZipCallback(files, callback)
+        members = progress._files
 
+        path.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=path) as directory:
             temp = Path(directory)
             with SevenZipFile(self.path, "r") as archive:
-                archive.extract(
-                    temp,
-                    targets=targets,
-                    callback=SevenZipCallback(files, targets),
-                )
-            for file, member in zip(files, targets, strict=True):
+                archive.extract(temp, targets=list(members), callback=progress)
+            for member, file in members.items():
                 target = path / file.destination
                 target.parent.mkdir(parents=True, exist_ok=True)
                 get_sanitized_output_path(member, temp).replace(target)
@@ -117,13 +120,17 @@ class SevenZipSource(AbstractSource):
 
 
 class SevenZipCallback(ExtractCallback):
-    """Log progress for the selected members of a 7z archive."""
+    """Report progress for the selected members of a 7z archive."""
 
-    def __init__(self, files: list[PackageFile], targets: list[str]) -> None:
-        self._files = dict(zip(targets, files, strict=True))
-        self._total = len(files)
-        self._width = len(str(self._total))
-        self._completed = 0
+    def __init__(
+        self,
+        files: list[PackageFile],
+        callback: Callable[[PackageFile], None],
+    ) -> None:
+        self._callback = callback
+        self._files = {file.resolve().path.as_posix(): file for file in files}
+        if len(self._files) != len(files):
+            raise ValueError("Multiple destinations for the same 7z archive member.")
 
     def report_start_preparation(self) -> None:
         pass
@@ -135,16 +142,9 @@ class SevenZipCallback(ExtractCallback):
         pass
 
     def report_end(self, processing_file_path: str, wrote_bytes: str) -> None:
-        file = self._files.pop(processing_file_path, None)
+        file = self._files.get(processing_file_path)
         if file is not None:
-            self._completed += 1
-            logger.info(
-                "[%*d/%d] %s",
-                self._width,
-                self._completed,
-                self._total,
-                file.destination,
-            )
+            self._callback(file)
 
     def report_warning(self, message: str) -> None:
         pass

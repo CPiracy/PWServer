@@ -1,15 +1,13 @@
 from __future__ import annotations
 
-import logging
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from pathlib import Path, PurePath
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .package_file import PackageFile
     from .source_file import SourceFile
-
-logger = logging.getLogger("source.extract")
 
 
 class AbstractSource(ABC):
@@ -47,10 +45,13 @@ class AbstractSource(ABC):
     def extract_file(self, file: PurePath, path: Path) -> None:
         """Write the source entry to the given filesystem path."""
 
-    def extract_list(self, files: list[PackageFile], path: Path) -> None:
-        """Extract the selected files under path."""
-        total = len(files)
-        width = len(str(total))
-        for index, file in enumerate(files, start=1):
+    def extract_list(
+        self,
+        files: list[PackageFile],
+        path: Path,
+        callback: Callable[[PackageFile], None],
+    ) -> None:
+        """Extract the selected files under path and report each completed file."""
+        for file in files:
             file.extract(path)
-            logger.info("[%*d/%d] %s", width, index, total, file.destination)
+            callback(file)
