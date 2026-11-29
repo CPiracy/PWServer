@@ -26,7 +26,7 @@ class ConfigBuilder:
         "octr",
         "rmap",
         "sev",
-        r"so(\.d+)?",
+        r"so(\.\d+)?",
         "sql",
         "txt",
         "wmap",
