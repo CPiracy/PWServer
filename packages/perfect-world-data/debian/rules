@@ -1,26 +1,23 @@
 #!/usr/bin/make -f
 
-# See debhelper(7) (uncomment to enable).
-# Output every command that modifies files on the build system.
-#export DH_VERBOSE = 1
 
+BUILDER_DIR := $(abspath ../../builder)
+PACKAGE_DIR := $(CURDIR)/debian/perfect-world-data
+OUTPUT_DIR := $(PACKAGE_DIR)/opt/pwserver/data
 
-# See FEATURE AREAS in dpkg-buildflags(1).
-#export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+CONFIG_JSON ?= $(BUILDER_DIR)/config.json
 
-# See ENVIRONMENT in dpkg-buildflags(1).
-# Package maintainers to append CFLAGS.
-#export DEB_CFLAGS_MAINT_APPEND  = -Wall -pedantic
-# Package maintainers to append LDFLAGS.
-#export DEB_LDFLAGS_MAINT_APPEND = -Wl,--as-needed
+DEB_COMPRESSION_FLAGS := --compression=xz \
+						 --compression-level=9 \
+						 --compression-strategy=extreme \
+						 --threads-max=1
 
 
 %:
 	dh $@
 
+override_dh_auto_install:
+	uv --directory "$(BUILDER_DIR)" run build data "$(OUTPUT_DIR)" --config "$(CONFIG_JSON)"
 
-# dh_make generated override targets.
-# This is an example for Cmake (see <https://bugs.debian.org/641051>).
-#override_dh_auto_configure:
-#	dh_auto_configure -- \
-#	-DCMAKE_LIBRARY_PATH=$(DEB_HOST_MULTIARCH)
+override_dh_builddeb:
+	dh_builddeb -- $(DEB_COMPRESSION_FLAGS)

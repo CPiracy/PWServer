@@ -16,3 +16,15 @@
 *.vmdk
 
 config.json
+
+*.log
+*.deb
+*.changes
+*.buildinfo
+
+**/DEBIAN
+**/usr/share/doc
+
+**/opt/pwserver/data
+**/opt/pwserver/locale
+**/opt/pwserver/binary
