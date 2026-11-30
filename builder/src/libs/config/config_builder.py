@@ -75,6 +75,10 @@ class ConfigBuilder:
             "exceptions": (re.compile(r"(.*/)?gacd/gacd\.xml"),),
         },
         {
+            "rule": re.compile(r"(?!.*\.(\w*map|octr)$).*"),
+            "exceptions": (re.compile(r"(.*/)?\d+\.(\w*map|octr)"),),
+        },
+        {
             "rule": re.compile(r"(?!(.*/)?gamed/config/.+/[^/.]+$).*"),
             "exceptions": (),
         },
