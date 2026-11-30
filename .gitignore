@@ -1,9 +1,28 @@
+# Python
 .venv
 **/__pycache__
 **/*.pyc
 
 .ruff_cache/
 
+
+# Debian
+**/debian/*.substvars
+**/debian/.debhelper/
+**/debian/debhelper-build-stamp
+**/debian/files
+**/debian/tmp/
+
+**/DEBIAN
+**/usr/share/doc
+
+*.log
+*.deb
+*.changes
+*.buildinfo
+
+
+# Build sources
 *.torrent
 *.txt
 *.zip
@@ -12,19 +31,16 @@
 *.tar
 *.tar.*
 *.gz
+*.xz
 *.ova
 *.vmdk
 
+
+# Packages config
 config.json
 
-*.log
-*.deb
-*.changes
-*.buildinfo
 
-**/DEBIAN
-**/usr/share/doc
-
+# Perfect World files
 **/opt/pwserver/data
 **/opt/pwserver/locale
 **/opt/pwserver/binary
