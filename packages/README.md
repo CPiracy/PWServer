@@ -19,6 +19,8 @@ Build the package.
 dpkg-buildpackage --build=binary --no-sign perfect-world-data
 ```
 
+After `dpkg-deb` prints `building package`, compression can take 10–30 minutes.
+
 To use a different manifest, pass its absolute path.
 
 ```bash

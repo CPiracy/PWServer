@@ -9,8 +9,7 @@ CONFIG_JSON ?= $(BUILDER_DIR)/config.json
 
 DEB_COMPRESSION_FLAGS := --compression=xz \
 						 --compression-level=9 \
-						 --compression-strategy=extreme \
-						 --threads-max=1
+						 --compression-strategy=extreme
 
 
 %:
