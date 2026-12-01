@@ -1,14 +1,11 @@
 Source: perfect-world-data
-Section: unknown
+Section: games
 Priority: optional
 Maintainer: Codex <noreply@openai.com>
 Rules-Requires-Root: no
 Build-Depends:
  debhelper-compat (= 13),
 Standards-Version: 4.7.2
-Homepage: <insert the upstream URL, if relevant>
-#Vcs-Browser: https://salsa.debian.org/debian/perfect-world-data
-#Vcs-Git: https://salsa.debian.org/debian/perfect-world-data.git
 
 Package: perfect-world-data
 Architecture: all
