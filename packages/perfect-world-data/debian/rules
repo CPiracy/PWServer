@@ -1,6 +1,9 @@
 #!/usr/bin/make -f
 
 
+VERSION = $(shell dpkg-parsechangelog --show-field Version)
+DATE = $(shell date +%Y%m%d)
+
 BUILDER_DIR := $(abspath ../../builder)
 PACKAGE_DIR := $(CURDIR)/debian/perfect-world-data
 OUTPUT_DIR := $(PACKAGE_DIR)/opt/pwserver/data
@@ -17,6 +20,9 @@ DEB_COMPRESSION_FLAGS := --compression=xz \
 
 override_dh_auto_install:
 	uv --directory "$(BUILDER_DIR)" run build data "$(OUTPUT_DIR)" --config "$(CONFIG_JSON)"
+
+override_dh_gencontrol:
+	dh_gencontrol -- -v"$(VERSION)~$(DATE)"
 
 override_dh_builddeb:
 	dh_builddeb -- $(DEB_COMPRESSION_FLAGS)
